@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💌 Someone sent you a love letter</title>
+  <meta name="description" content="You have a secret, encrypted love letter waiting for you. Open it before it disappears forever.">
+  <meta name="theme-color" content="#1a0f1f">
+  <meta property="og:title" content="💌 Someone sent you a love letter">
+  <meta property="og:description" content="A secret, encrypted message awaits. It will burn after reading.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            romantic: {
+              bg: '#0d0a12',
+              surface: '#1a0f1f',
+              card: '#241528',
+              rose: '#e8607c',
+              'rose-light': '#f2849a',
+              gold: '#d4a853',
+              'gold-light': '#f0d490',
+              burgundy: '#8b1a3a',
+              'deep-plum': '#2d1233',
+              blush: '#f5c6d0',
+              cream: '#faf0e6',
+              parchment: '#f8eed8',
+            },
+          },
+          fontFamily: {
+            script: ['"Dancing Script"', 'cursive'],
+            display: ['"Playfair Display"', 'serif'],
+            heading: ['"Cinzel"', 'serif'],
+            body: ['"Cormorant Garamond"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: #0d0a12;
+      color: #faf0e6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(232,96,124,0.3); color: #f5c6d0; }
+
+    /* ── Ambient ── */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 40%, rgba(139,26,58,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 60%, rgba(45,18,51,0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 50% 20%, rgba(232,96,124,0.05) 0%, transparent 60%);
+    }
+
+    /* ── Hearts ── */
+    .hearts-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .floating-heart {
+      position: absolute;
+      color: rgba(232,96,124,0.12);
+      animation: floatUpFade linear forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes floatUpFade {
+      0% { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-10vh) rotate(45deg) scale(1); opacity: 0; }
+    }
+
+    /* ── Sparkle ── */
+    .sparkle {
+      position: fixed; width: 6px; height: 6px; border-radius: 50%;
+      background: radial-gradient(circle, #d4a853, transparent);
+      pointer-events: none; z-index: 100;
+    }
+
+    /* ── Envelope ── */
+    .envelope {
+      position: relative;
+      width: 360px; height: 260px;
+      margin: 0 auto;
+      perspective: 1200px;
+    }
+    @media (max-width: 480px) {
+      .envelope { width: 300px; height: 220px; }
+    }
+
+    .envelope-body {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #f8eed8 0%, #ecdbb5 100%);
+      border-radius: 6px;
+      box-shadow:
+        0 12px 50px rgba(0,0,0,0.4),
+        0 4px 20px rgba(139,26,58,0.15);
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Envelope front flap (V shape at bottom) */
+    .envelope-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 55%;
+      background: linear-gradient(170deg, #e8d5b8, #dcc8a5);
+      clip-path: polygon(0 35%, 50% 0, 100% 35%, 100% 100%, 0 100%);
+      z-index: 1;
+    }
+
+    /* Side shadows */
+    .envelope-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.03) 0%, transparent 10%, transparent 90%, rgba(0,0,0,0.03) 100%);
+      z-index: 2;
+      border-radius: 6px;
+    }
+
+    /* Envelope back flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 55%;
+      background: linear-gradient(180deg, #f0dfc0, #e0ccaa);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+      z-index: 5;
+    }
+    .envelope-flap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(212,168,83,0.08), transparent);
+    }
+
+    .envelope.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    /* Wax Seal */
+    .envelope-seal {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px; height: 64px;
+      background: radial-gradient(circle at 40% 35%, #d44058, #8b1a3a 70%);
+      border-radius: 50%;
+      z-index: 6;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+      box-shadow:
+        0 4px 16px rgba(139,26,58,0.5),
+        inset 0 -3px 6px rgba(0,0,0,0.25),
+        inset 0 2px 4px rgba(255,255,255,0.1);
+    }
+    .envelope-seal::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 20px rgba(232,96,124,0.3);
+      animation: sealPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(232,96,124,0.2); }
+      50% { box-shadow: 0 0 40px rgba(232,96,124,0.5); }
+    }
+    .envelope-seal:hover {
+      transform: translate(-50%, -50%) scale(1.15);
+      box-shadow:
+        0 6px 30px rgba(232,96,124,0.6),
+        inset 0 -3px 6px rgba(0,0,0,0.25),
+        inset 0 2px 4px rgba(255,255,255,0.1);
+    }
+    .envelope-seal svg {
+      width: 26px; height: 26px;
+      fill: rgba(250,240,230,0.9);
+      filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
+    }
+    .envelope.opened .envelope-seal {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3) rotate(90deg);
+      transition: all 0.6s ease-in;
+    }
+
+    /* Letter paper inside envelope */
+    .letter-paper {
+      position: absolute;
+      top: 8%; left: 6%;
+      width: 88%; height: 84%;
+      background: linear-gradient(170deg, #f8eed8, #f0e0c0);
+      border-radius: 3px;
+      z-index: 3;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.5s;
+      opacity: 0;
+    }
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(transparent, transparent 28px, rgba(139,26,58,0.04) 28px, rgba(139,26,58,0.04) 29px);
+      pointer-events: none;
+    }
+    .letter-paper .paper-icon {
+      font-size: 28px;
+      color: rgba(139,26,58,0.2);
+    }
+
+    .envelope.opened .letter-paper {
+      transform: translateY(-180px);
+      opacity: 1;
+    }
+    @media (max-width: 480px) {
+      .envelope.opened .letter-paper { transform: translateY(-150px); }
+    }
+
+    /* ── Glass Card ── */
+    .glass-card {
+      background: rgba(36,21,40,0.5);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(232,96,124,0.08);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 80px rgba(139,26,58,0.05);
+    }
+
+    /* ── Parchment card for letter reveal ── */
+    .parchment-card {
+      background: linear-gradient(170deg, #f8eed8 0%, #f0e0c0 50%, #f8eed8 100%);
+      border-radius: 12px;
+      position: relative;
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.25),
+        inset 0 0 80px rgba(139,26,58,0.03);
+      overflow: hidden;
+    }
+    .parchment-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(transparent, transparent 30px, rgba(139,26,58,0.03) 30px, rgba(139,26,58,0.03) 31px);
+      pointer-events: none;
+    }
+    .parchment-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── Ink text ── */
+    .ink-text {
+      color: #3a1a28;
+      text-shadow: 0 1px 2px rgba(58,26,40,0.1);
+      line-height: 2;
+      font-size: 1.2rem;
+      white-space: pre-wrap;
+    }
+
+    /* ── Gradient Text ── */
+    .text-romantic-gradient {
+      background: linear-gradient(135deg, #e8607c 0%, #d4a853 50%, #f2849a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Divider ── */
+    .romantic-divider {
+      width: 140px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,96,124,0.4), rgba(212,168,83,0.4), rgba(232,96,124,0.4), transparent);
+      margin: 0 auto;
+      position: relative;
+    }
+    .romantic-divider::before {
+      content: '♥';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: #e8607c; font-size: 12px;
+      background: #0d0a12;
+      padding: 0 14px;
+    }
+    .romantic-divider.on-parchment::before {
+      background: #f4e4c8;
+      color: rgba(139,26,58,0.4);
+    }
+
+    /* ── Countdown ── */
+    .countdown-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(232,96,124,0.5);
+      transition: color 1s;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(36,21,40,0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(232,96,124,0.15);
+      border-radius: 14px;
+      padding: 14px 28px;
+      color: #faf0e6;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      z-index: 9999;
+      transition: transform 0.5s cubic-bezier(0.23,1,0.32,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .page-enter { animation: fadeInUp 0.8s ease-out forwards; }
+
+    /* ── Burned effect ── */
+    .burned-bg {
+      background:
+        radial-gradient(ellipse at center, rgba(139,26,58,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 30% 70%, rgba(232,96,124,0.05) 0%, transparent 50%);
+    }
+
+    /* ── Error card ── */
+    .error-card {
+      background: rgba(36,21,40,0.5);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(232,96,124,0.1);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    /* ── Button ── */
+    .btn-romantic {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 36px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #faf0e6;
+      background: linear-gradient(135deg, #8b1a3a, #c9384a);
+      border: 1px solid rgba(232,96,124,0.2);
+      border-radius: 60px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.4s;
+    }
+    .btn-romantic:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(232,96,124,0.3);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient background -->
+  <div class="ambient-bg"></div>
+
+  <!-- Floating hearts -->
+  <div id="hearts-bg" class="hearts-container" aria-hidden="true"></div>
+
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-12">
+
+    <!-- ─── LOADING ─── -->
+    <div id="loading-view" class="text-center" style="display: none;">
+      <div class="text-4xl mb-4">💌</div>
+      <p class="font-body text-lg" style="color: rgba(245,198,208,0.4);">
+        Finding your letter...
+      </p>
+    </div>
+
+    <!-- ─── ENVELOPE VIEW ─── -->
+    <section id="view-section" class="w-full max-w-lg text-center" style="display: none;">
+
+      <div class="mb-8">
+        <h1 class="font-script text-4xl md:text-5xl text-romantic-gradient mb-3">
+          Someone wrote you a letter
+        </h1>
+        <p class="font-body text-lg" style="color: rgba(245,198,208,0.35);">
+          Break the seal to read it
+        </p>
+      </div>
+
+      <!-- Envelope -->
+      <div id="envelope" class="envelope mb-8">
+        <div class="envelope-body">
+          <!-- Letter paper inside -->
+          <div class="letter-paper">
+            <span class="paper-icon">💌</span>
+          </div>
+        </div>
+        <!-- Flap -->
+        <div class="envelope-flap"></div>
+        <!-- Wax Seal -->
+        <div id="envelope-seal" class="envelope-seal" role="button" aria-label="Open letter" tabindex="0">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="font-heading text-xs tracking-widest uppercase" style="color: rgba(245,198,208,0.2);">
+        Tap the seal to open
+      </p>
+    </section>
+
+    <!-- ─── REVEALED LETTER ─── -->
+    <section id="reveal-section" class="w-full max-w-xl" style="display: none;">
+
+      <div class="text-center mb-8">
+        <span class="text-4xl">💌</span>
+        <h2 class="font-script text-3xl text-romantic-gradient mt-2 mb-1">A letter, for you</h2>
+        <div id="countdown-display" class="countdown-text mt-2"></div>
+      </div>
+
+      <!-- Parchment letter -->
+      <div class="parchment-card p-8 md:p-12 mb-6">
+        <div class="relative z-10">
+          <p id="revealed-letter" class="ink-text font-body mb-8">
+            <!-- Decrypted content -->
+          </p>
+
+          <div class="romantic-divider on-parchment mb-6"></div>
+
+          <p id="revealed-sender" class="font-script text-xl text-right" style="color: #8b1a3a;">
+            <!-- Sender name -->
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <p class="font-body text-sm" style="color: rgba(245,198,208,0.2);">
+          🔥 This letter has been burned from the server
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── BURNED / EXPIRED ─── -->
+    <section id="burned-section" class="w-full max-w-md text-center" style="display: none;">
+
+      <div class="mb-6">
+        <span class="text-6xl">🔥</span>
+      </div>
+
+      <h2 class="font-script text-4xl text-romantic-gradient mb-4">
+        This letter has burned away
+      </h2>
+
+      <p class="font-body text-lg mb-8" style="color: rgba(245,198,208,0.35);">
+        Like a whisper in the wind, it existed only for a moment.
+        Some words are meant to be read only once.
+      </p>
+
+      <div class="romantic-divider mb-8"></div>
+
+      <a href="/" class="btn-romantic">
+        Write Your Own Letter
+      </a>
+    </section>
+
+    <!-- ─── ERROR ─── -->
+    <section id="error-view" class="w-full max-w-md" style="display: none;">
+      <div class="error-card">
+        <div class="mb-4">
+          <span class="text-4xl">💔</span>
+        </div>
+        <h2 class="font-display text-2xl mb-3" style="color: #f2849a;">
+          Something went wrong
+        </h2>
+        <p class="error-message font-body text-lg mb-6" style="color: rgba(245,198,208,0.5);">
+        </p>
+        <a href="/" class="btn-romantic">
+          Write a New Letter
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
